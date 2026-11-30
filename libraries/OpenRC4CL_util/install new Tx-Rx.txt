@@ -1,0 +1,8 @@
+install new Tx/Rx
+
+- add mac address to secret.h with appropriate device name new-dev-name
+  use mac cmd to display mac adress
+- set devName new-dev-name
+- if needed use cmd addbind to add new-dev-name to list of counterpart Rx/Tx
+(- rebuild if needed)
+- use bind new-dev-name on counterpart Rx/Tx

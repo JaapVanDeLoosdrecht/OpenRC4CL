@@ -24,7 +24,13 @@ Rx and Tx PCB V1.0
 PCB V1 (4 channels) is tested
 
 ![PCB-V2-0](photos/OpenRC4CL-PCB-V2.jpg)
-PCB V2 is under design and not yet tested. It is smaller and for 2 channels.
+PCB V2 is smaller (24x19mm) and for 2 channels.
+
+![PCB-V2-0-Rx](photos/OpenTx4CL-PCB-V2-Rx.jpg)
+Rx PCB V2 (38x19mm including 2 servo connectors and connector for VBatt monitoring.
+
+![PCB-V2-0-Rx-parts](photos/OpenTx4CL-PCB-V2-Rx-parts.jpg)
+PCB V2 Rx resistors and diode.
 
 ![Fritzing](photos/Fritzing-PCB-V1_0.jpg)
 The PCBs are designed with Fritzing and the design files are included in this repro.

@@ -1,7 +1,11 @@
 Added/changed:
  
 Todo:
+- mit app inventor for android app??
+  ble serial??
 - make notes of special NVA params setting for each model
+- esc setup
+  Rx disable waitThrHold (ask passwd??, is potentially dangerous)
 - servo tester
   Tx one time disable TH check at startup
   After reboot is reseted???????
@@ -29,12 +33,12 @@ Todo:
 - Vbat low blijven piepen en is te zacht voor in broek
   test bigger beeper
 - use Timer limit for f2b with Esc warning
-
-  
-- PCB v2.1
-  Move text a0 .. a6 alttkd to thd left and skip a3 and a4 for better readability
   
 Active motor control (F2B(-B)) ideas:
+- Best option (?) add IMU shield to C6
+- Std arduino IMU libs: ICM42688, High Performance IMU BMI085 and bb_imu (generic I2C)
+- https://learn.adafruit.com/lsm6dsox-and-ism330dhc-6-dof-imu (LSM6DSOX vs ISM330DHCX vs LSM6DSO32) 
+  Adafruit LSM6DSO32 32g but more noise than (borden zijn uitwisselbaar)
 - Seeed Studio XIAO NRF52840 Sense (mogelijk binnenkort End-of-Life??)
   No: new 2026 https://www.seeedstudio.com/0-96-Inch-Display-Powered-by-XIAO-nRF52840-Plus-p-6992.html
   https://wiki.seeedstudio.com/getting_started_0.96_inch_display_nrf52840/#resources 
@@ -45,7 +49,7 @@ Active motor control (F2B(-B)) ideas:
   https://wiki.seeedstudio.com/display_gadgets/
   https://www.digikey.nl/nl/products/detail/seeed-technology-co-ltd/100069905/30382633
   https://openelab.io/a/s/products/seeed-studio-xiao-0-96-ips-display-esp32-s3
-  Problens?:
+  Problems?:
   -	Geen pinnen voor ESc and VBatt
   -	5.5V van Esc??
 - SD card https://www.kiwi-electronics.com/nl/microsd-card-breakout-boardplus-3206?country=NL&media_type=image&utm_source=fb&utm_medium=Facebook_Mobile_Feed&utm_campaign=meta_shoppingcampagne_dynamic&fbclid=IwZXh0bgNhZW0BMABwZG9mBGFkaWQAAC_Xzf-Pz3NydGMGYXBwX2lkDzI3NTI1NDY5MjU5ODI3OQABH6jtLmDfwTz4xpBbffO8RKFju0wyUDL6avAqADrC0YKuBCcKS_ylkP8a8-lN_aem_n7YNBN3mVJ5U1BMjNJWGRg&utm_id=6607474896483&utm_content=52560931670087&utm_term=52560931669887
@@ -57,6 +61,12 @@ test 90 degrees rotation of 300 potmeter
 Rack and pinion stl?
 
 Design StateMachine and refactor code
+Do we need need State and Status??
+Final State Machine libs
+  https://github.com/jonblack/arduino-fsm 
+  https://github.com/PeaPodTechnologies/FiniteStateMachine/ 
+  https://github.com/0verflux/StateMachineLib/wiki/FiniteStateMachine-State
+  
 Refactor CMD code use design pattern and make possible to add cmd Tx or Rx specific
 like bindTab, status, etc
 
@@ -71,11 +81,6 @@ like bindTab, status, etc
   idea: add status InfoBeep for this purpose
   in update: only if status==InfoBeep only go to StatusOk if beep 'expired'
 
-
-- test with C6 devkit debugging on new breadboard, use wire or dipswitch for TH
-- test new software on prototype boards
-  Rx: A0 thr, A2 vbat
-  Tx: A0 esc, A1 vbat, D3 TH, D8 beep
 - ?? softstart option for CLtimer and combat handle (= startup ramp %)
   rampup time if starting from zero
    most ESCs have a similar function
@@ -171,160 +176,3 @@ fase2:
 Changed:
 
 
-
-
-
-
-Idea for mac table (if bind with broadcast is not possible)
-
-class MAC_tab {
-public:
-  MAC_tab() {};  read from nms  (own space with name mac)
-  // not needed??  int nrElms() { return nr; }
-  int add(char* name, char* mac) {
-    // check max elems
-    tab[nr].name = strcpy(name); ?? check length smaller than max
-    tab[nr].mac = strcpy(mac); ??  check length exactly
-	add to nvs 
-    return nr++;
-  }
-  char* mac(char* name) {
-    find name in tab and return mac
-  }
-private:
-  struct MAC_ELM{ char name[11]; char mac[17]};
-  int nr = 0;
-  MAC_ELM tab[16];
-}
-
-
-- bind devName -> set macPeer  and reboot
-- devNames -> list devName macAdr,  ..., ...
-- cmd addPeer namePer macPeer
-- cmd remvePeer namePer # move all 'higher idx' peer one postion up in table
-- use extra NVS namePeers
-
-Zero allocation version using fixed size
-
-struct Entry {
-    char key[32];
-    char value[32];
-};
-
-Entry table[] = {
-    { "SSID",     "MyWiFi" },
-    { "Password", "SuperSecret" },
-    { "Mode",     "Station" }
-};
-
-const size_t tableSize = sizeof(table) / sizeof(table[0]);
-
-const char* getValueByKey(const char* key) {
-    for (size_t i = 0; i < tableSize; i++) {
-        if (strcmp(table[i].key, key) == 0) {
-            return table[i].value;
-        }
-    }
-    return nullptr;
-}
-
-bool setValueByKey(const char* key, const char* newValue) {
-    for (size_t i = 0; i < tableSize; i++) {
-        if (strcmp(table[i].key, key) == 0) {
-            strncpy(table[i].value, newValue, sizeof(table[i].value) - 1);
-            table[i].value[31] = '\0';
-            return true;
-        }
-    }
-    return false;
-}
-
-void printTable() {
-    for (size_t i = 0; i < tableSize; i++) {
-        Serial.print("Key: ");
-        Serial.print(table[i].key);
-        Serial.print("  Value: ");
-        Serial.println(table[i].value);
-    }
-}
-
-void setup() {
-    Serial.begin(115200);
-
-    printTable();
-
-    Serial.println("\nChanging Mode...");
-    setValueByKey("Mode", "AccessPoint");
-
-    Serial.println("\nNew table:");
-    printTable();
-
-    Serial.println("\nLookup SSID:");
-    const char* ssid = getValueByKey("SSID");
-    if (ssid) Serial.println(ssid);
-}
-
-void loop() {}
-
-Define a POD style class (or struct)
-To store an object as a blob, it must be trivially copyable (no pointers, no virtual methods, no dynamic memory).
-
-struct DeviceConfig {
-    uint32_t version;
-    int32_t threshold;
-    float gain;
-    bool enabled;
-};
-
-#include <Preferences.h>
-
-Preferences prefs;
-
-DeviceConfig config = {
-    .version = 1,
-    .threshold = 42,
-    .gain = 0.75f,
-    .enabled = true
-};
-
-void saveConfig(const DeviceConfig &cfg) {
-    prefs.begin("app", false);  // RW mode
-
-    prefs.putBytes("config", &cfg, sizeof(DeviceConfig));
-
-    prefs.end();
-}
-
-bool loadConfig(DeviceConfig &cfg) {
-    prefs.begin("app", true);  // read-only
-
-    size_t size = prefs.getBytesLength("config");
-    if (size != sizeof(DeviceConfig)) {
-        prefs.end();
-        return false;  // no valid config stored
-    }
-
-    prefs.getBytes("config", &cfg, sizeof(DeviceConfig));
-
-    prefs.end();
-    return true;
-}
-
-void setup() {
-    Serial.begin(115200);
-
-    DeviceConfig loaded;
-
-    if (loadConfig(loaded)) {
-        Serial.println("Loaded config:");
-        Serial.printf("version=%u threshold=%d gain=%.2f enabled=%d\n",
-                      loaded.version, loaded.threshold,
-                      loaded.gain, loaded.enabled);
-    } else {
-        Serial.println("No valid config found, saving defaults...");
-        saveConfig(config);
-    }
-}
-
-void loop() {
-}

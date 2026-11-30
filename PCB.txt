@@ -1,12 +1,21 @@
 Update Fritzing
-
+- todo for PCB v2.1
+  Note: area under collumn D6-D8 must free for Batt wires Tx
+  Move text a0 .. a6 alttkd to thd left and skip a3 and a4 for better readability
+  
 PCB V2:
-- Tx: jmp to 3V
-- Rx: jmp diode cathode 5V 1N5819, use thin version 1N5819, otherwise backside
-  maybe backside better die to inference?? test this on breadboard
-- area under collumn D6-D8 free for Batt wires
-- Tx potmeter/chan1 wired
-- RX servo connectors at bottom or wired
+Rx: 
+- BEC MUST BE 5V or 5.5V!!!!!!
+- jmp diode cathode 5V 1N5819, use thin version 1N5819, otherwise backside
+  cathode (stripe) to right = 5V input C6
+  R1 10K and R2 100K
+- servo connectors: insulate connector (for usb plug) with transparante heatshrink
+  or on topconnectors or at bottom or wired
+- VBATT: JST XH (looking from to backside: right = +, left = 0)  (NOTE order colors is against connention!!)
+Tx: 
+- jmp to 3V
+  R1 10K and R2 10K
+- potmeter (=esc) and chan1 wired (no connectors)
 - R(T)x (V)bat wired JST 2 pin red
 - Rx: C6-bat, vbat-jst
 
@@ -30,8 +39,8 @@ PCB V1:
   - BEC MUST BE 5V or 5.5V!!!!!!
   - order solder:
     - R1 10K and R2 100K (DO NOT mix up!)
-    - diode 1N5819, cathode (stripe) to right
-	- A4 (MTMS) to C2 and A6 (MTCK) to C3, MTMS and MTCK are on bottim side of ESP32C6
+    - diode 1N5819, cathode (stripe) to right = 5V input C6
+	- A4 (MTMS) to C2 and A6 (MTCK) to C3, MTMS and MTCK are on bottom side of ESP32C6
 	- VBat connector
 	- ESP32C6 on headers on PCB
 	- 4 * angled servo connector

@@ -4,6 +4,8 @@ Set in Arduino IDE:
 - sketch | Optimize for debugging = Enabled  (not sure whether needed?)
 (not needed but extra info with: tools | Core Deug Level = "Debug")
 
+NOTE: use only one usb port with "Integrated USB JTAG" concurrently
+
 start debug session with Debug button in left top screen IDE
 debuger will (?) halt in startup code
 press continue button in Debug bar to go to first break point
